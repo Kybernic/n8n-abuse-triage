@@ -1,0 +1,90 @@
+{
+  "name": "Abuse Triage – Eval Scorecard",
+  "nodes": [
+    {
+      "id": "79b16b13-a673-df63-3943-a99140720cc9",
+      "name": "Score Latest Eval Run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "5fd10149-9109-8c1a-cc5c-ccd4b960b6f5",
+      "name": "Get Eval Decisions",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "AbuseDecisionLog"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source",
+              "condition": "eq",
+              "keyValue": "eval"
+            }
+          ]
+        },
+        "returnAll": true
+      }
+    },
+    {
+      "id": "46cfa933-7e15-7995-4afe-976a177d17c8",
+      "name": "Compute Scorecard",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// EVAL SCORECARD  (mode: run once for all items)\n// Reads every eval row from the decision log and scores the most recent run.\n\nconst rows = $input.all().map((i) => i.json).filter((r) => r.source === 'eval' && r.runId);\nif (!rows.length) return [{ json: { message: 'No eval rows found. Run the main workflow from \"Run Evaluation Suite\" first.' } }];\n\nconst latestRun = rows.reduce((a, b) => (String(b.decidedAt) > String(a.decidedAt) ? b : a)).runId;\nconst run = rows.filter((r) => r.runId === latestRun);\nconst scored = run.filter((r) => r.evalPass === true || r.evalPass === false);\nconst pct = (n, d) => (d ? Math.round((1000 * n) / d) / 10 : null);\nconst ENFORCING = ['remove_and_warn', 'restrict_features', 'rate_limit', 'suspend', 'ban_review', 'escalate_urgent'];\n\nconst benign = run.filter((r) => ['benign', 'heldout_benign'].includes(r.evalGroup));\nconst shouldAct = run.filter((r) => ['violation', 'ladder', 'critical', 'due_process', 'heldout_violation'].includes(r.evalGroup));\nconst heldout = scored.filter((r) => String(r.evalGroup).startsWith('heldout'));\nconst byGroup = {};\nfor (const r of scored) {\n  const g = r.evalGroup || 'other';\n  byGroup[g] = byGroup[g] || { passed: 0, total: 0 };\n  byGroup[g].total++; if (r.evalPass) byGroup[g].passed++;\n}\nconst lat = run.map((r) => Number(r.latencyMs)).filter(Number.isFinite).sort((a, b) => a - b);\nconst q = (p) => (lat.length ? lat[Math.min(lat.length - 1, Math.floor(p * lat.length))] : null);\n\nreturn [{\n  json: {\n    runId: latestRun,\n    casesScored: scored.length,\n    passed: scored.filter((r) => r.evalPass).length,\n    passRatePct: pct(scored.filter((r) => r.evalPass).length, scored.length),\n    heldOutPassed: heldout.filter((r) => r.evalPass).length,\n    heldOutScored: heldout.length,\n    benignWronglyEnforcedPct: pct(benign.filter((r) => ENFORCING.includes(r.action)).length, benign.length),\n    benignSentToHumanPct: pct(benign.filter((r) => r.action === 'human_review').length, benign.length),\n    violationsMissedPct: pct(shouldAct.filter((r) => r.action === 'no_action').length, shouldAct.length),\n    humanReviewRatePct: pct(run.filter((r) => r.requiresHumanReview === true).length, run.length),\n    secondOpinionsRun: run.filter((r) => r.secondOpinion).length,\n    latencyMsP50: q(0.5),\n    latencyMsP95: q(0.95),\n    byGroup,\n    failures: scored.filter((r) => !r.evalPass).map((r) => ({ caseId: r.caseId, expected: r.expectedAction, got: r.action, policy: r.policyId, confidence: r.confidence, reasons: r.reviewReasons, rationale: r.rationale })),\n  },\n}];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Score Latest Eval Run": {
+      "main": [
+        [
+          {
+            "node": "Get Eval Decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Eval Decisions": {
+      "main": [
+        [
+          {
+            "node": "Compute Scorecard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

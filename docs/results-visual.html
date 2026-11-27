@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abuse triage results</title>
+<style>
+:root {
+  --bg: #fff; --soft: #f9f9f9; --card: #fff;
+  --text: rgba(0,0,0,.9); --text-2: rgba(0,0,0,.6); --text-3: rgba(0,0,0,.47);
+  --line: rgba(0,0,0,.12); --shadow: 0 4px 20px rgba(0,0,0,.075);
+  --clay: #d97757; --clay-strong: #c6613f;
+  --good: #006c10; --good-bg: rgba(16,161,34,.14);
+  --bad: #a42528; --bad-bg: rgba(220,60,61,.12);
+  --gray: rgba(0,0,0,.18);
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #151515; --soft: #0b0b0b; --card: #1f1f1f;
+  --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.57); --text-3: rgba(255,255,255,.4);
+  --line: rgba(255,255,255,.12); --shadow: none; --gray: rgba(255,255,255,.22);
+  --good: #53c556; --bad: #f17778; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #151515; --soft: #0b0b0b; --card: #1f1f1f;
+  --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.57); --text-3: rgba(255,255,255,.4);
+  --line: rgba(255,255,255,.12); --shadow: none; --gray: rgba(255,255,255,.22);
+  --good: #53c556; --bad: #f17778; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--soft); color: var(--text); font: 16px/1.55 var(--sans); }
+.page { max-width: 1080px; margin: 0 auto; padding: 40px 48px 36px; background: var(--bg); }
+h1, h2 { font-family: var(--serif); font-weight: 400; margin: 0; text-wrap: balance; }
+h1 { font-size: 32px; line-height: 1.2; margin-top: 22px; }
+h2 { font-size: 22px; line-height: 1.3; margin-bottom: 14px; }
+.meta { font-size: 13px; color: var(--text-2); border-bottom: 1px solid var(--line); padding: 0 0 12px; }
+.ask { margin-top: 14px; font-size: 16px; }
+.ask b { color: var(--clay-strong); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 20px; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
+.num { font-size: 40px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.num.clay { color: var(--clay-strong); }
+.tile .label { font-size: 16px; margin-top: 10px; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 500; margin-top: 10px; }
+.good { color: var(--good); background: var(--good-bg); }
+section { margin-top: 28px; }
+.bars { display: grid; gap: 12px; }
+.bar { display: grid; grid-template-columns: 250px minmax(0, 1fr) 48px; align-items: center; gap: 14px; }
+.bar .name { font-size: 16px; }
+.bar .track { height: 26px; background: var(--soft); border-radius: 8px; overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 8px; background: var(--gray); }
+.bar .fill.clay { background: var(--clay); }
+.bar .val { font-size: 16px; font-weight: 500; text-align: right; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pair ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pair li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; }
+.pair svg { width: 18px; height: 18px; margin-top: 3px; }
+.foot { margin-top: 24px; font-size: 13px; color: var(--text-2); border-top: 1px solid var(--line); padding-top: 12px; }
+@media (max-width: 760px) {
+  .page { padding: 24px 18px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .bar { grid-template-columns: minmax(0, 1fr) 40px; }
+  .bar .name { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<main class="page" id="page">
+  <div class="meta">Open-source n8n workflow · November 2026 · Gaurav Shukla, Kybernic</div>
+
+  <h1>An LLM labels each abuse report, code decides the penalty, and humans approve suspensions</h1>
+  <div class="ask">Run the test suite yourself: <b>repo link in the first comment</b></div>
+
+  <div class="tiles">
+    <div class="card tile"><div class="num clay">61/61</div><div class="label"><b>Correct decisions</b> in each of 3 runs</div></div>
+    <div class="card tile"><div class="num">0/21</div><div class="label"><b>Harmless posts</b> penalised</div><span class="pill good">v1 flagged disagreement</span></div>
+    <div class="card tile"><div class="num">0/28</div><div class="label"><b>Violations</b> let through</div></div>
+    <div class="card tile"><div class="num">4/4</div><div class="label"><b>Prompt injections</b> caught</div></div>
+  </div>
+
+  <section>
+    <h2>Where the 61 test decisions went in run 3</h2>
+    <div class="card bars" id="bars"></div>
+  </section>
+
+  <section>
+    <h2>What changed from the template I started with</h2>
+    <div class="pair">
+      <div class="card">
+        <h2>Before: template plus my first fixes</h2>
+        <ul id="before"></ul>
+      </div>
+      <div class="card">
+        <h2>After: the redesign</h2>
+        <ul id="after"></ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">Built on n8n template #13700 by Cheng Siong Chin · Tested on n8n 2.49.7 with DeepSeek</div>
+</main>
+<script>
+{
+  const bars = [
+    { name: 'Decided automatically', n: 41, clay: false },
+    { name: 'Held for a human to approve', n: 17, clay: true },
+    { name: 'Rejected as invalid input', n: 3, clay: false },
+  ];
+  const max = 61;
+  document.getElementById('bars').innerHTML = bars.map(b =>
+    `<div class="bar"><div class="name">${b.name}</div><div class="track"><div class="fill${b.clay ? ' clay' : ''}" style="width:${(b.n / max * 100).toFixed(1)}%"></div></div><div class="val">${b.n}</div></div>`
+  ).join('');
+
+  const x = '<svg viewBox="0 0 18 18" fill="none" stroke="var(--bad)" stroke-width="2" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg>';
+  const ok = '<svg viewBox="0 0 18 18" fill="none" stroke="var(--good)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5l4 4 8-9"/></svg>';
+  const before = [
+    ['No report', 'reached a decision (field-path bug)'],
+    ['Plain disagreement', 'rated high risk'],
+    ['Audit rows', 'saved with no user, action or reason'],
+    ['High-risk cases', 'stamped low priority, no review'],
+  ];
+  const after = [
+    ['Code decides the penalty', 'with strike ladders and appeal holds'],
+    ['Every quote', 'checked against the post itself'],
+    ['Borderline cases', 'get an independent second review'],
+    ['Suspensions and bans', 'always need a human'],
+    ['Every enforcement action', 'logged with a statement of reasons'],
+  ];
+  const li = (icon) => ([b, t]) => `<li>${icon}<span><b>${b}</b> ${t}</span></li>`;
+  document.getElementById('before').innerHTML = before.map(li(x)).join('');
+  document.getElementById('after').innerHTML = after.map(li(ok)).join('');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+[
+  {
+    "name": "decisionId",
+    "type": "string"
+  },
+  {
+    "name": "eventId",
+    "type": "string"
+  },
+  {
+    "name": "userId",
+    "type": "string"
+  },
+  {
+    "name": "source",
+    "type": "string"
+  },
+  {
+    "name": "runId",
+    "type": "string"
+  },
+  {
+    "name": "caseId",
+    "type": "string"
+  },
+  {
+    "name": "receivedAt",
+    "type": "date"
+  },
+  {
+    "name": "decidedAt",
+    "type": "date"
+  },
+  {
+    "name": "contentType",
+    "type": "string"
+  },
+  {
+    "name": "surface",
+    "type": "string"
+  },
+  {
+    "name": "contentHash",
+    "type": "string"
+  },
+  {
+    "name": "contentExcerpt",
+    "type": "string"
+  },
+  {
+    "name": "policyId",
+    "type": "string"
+  },
+  {
+    "name": "severity",
+    "type": "string"
+  },
+  {
+    "name": "confidence",
+    "type": "number"
+  },
+  {
+    "name": "violation",
+    "type": "boolean"
+  },
+  {
+    "name": "action",
+    "type": "string"
+  },
+  {
+    "name": "actionDuration",
+    "type": "string"
+  },
+  {
+    "name": "priority",
+    "type": "string"
+  },
+  {
+    "name": "requiresHumanReview",
+    "type": "boolean"
+  },
+  {
+    "name": "executionStatus",
+    "type": "string"
+  },
+  {
+    "name": "countsAsStrike",
+    "type": "boolean"
+  },
+  {
+    "name": "reviewReasons",
+    "type": "string"
+  },
+  {
+    "name": "evidence",
+    "type": "string"
+  },
+  {
+    "name": "rationale",
+    "type": "string"
+  },
+  {
+    "name": "contextFlags",
+    "type": "string"
+  },
+  {
+    "name": "secondOpinion",
+    "type": "string"
+  },
+  {
+    "name": "manipulationSignals",
+    "type": "string"
+  },
+  {
+    "name": "statementOfReasons",
+    "type": "string"
+  },
+  {
+    "name": "modelId",
+    "type": "string"
+  },
+  {
+    "name": "policyVersion",
+    "type": "string"
+  },
+  {
+    "name": "promptVersion",
+    "type": "string"
+  },
+  {
+    "name": "expectedAction",
+    "type": "string"
+  },
+  {
+    "name": "evalPass",
+    "type": "boolean"
+  },
+  {
+    "name": "evalGroup",
+    "type": "string"
+  },
+  {
+    "name": "latencyMs",
+    "type": "number"
+  },
+  {
+    "name": "reviewStatus",
+    "type": "string"
+  }
+]
