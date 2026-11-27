@@ -1,9 +1,3 @@
-# Listing texts
-
-Paste-ready texts for each place this project can be listed. In each one, replace `YOUR-USERNAME` with your GitHub username.
-
----
-
 ## 1. n8n template library (creators.n8n.io)
 
 **Before you submit**
@@ -49,7 +43,7 @@ Triage abuse reports and decide enforcement with DeepSeek, Data Tables and human
 > **Credits**
 > Based on "Detect and enforce abuse cases with OpenAI, Slack, Gmail and Sheets" by Cheng Siong Chin (template #13700). I rebuilt the routing, decision logic, validation, logging and evaluation. Built with AI assistance, then reviewed and tested.
 >
-> Repo: https://github.com/YOUR-USERNAME/n8n-abuse-triage
+> Repo: https://github.com/Kybernic/n8n-abuse-triage
 
 ---
 
@@ -59,7 +53,7 @@ Triage abuse reports and decide enforcement with DeepSeek, Data Tables and human
 
 **Entry**
 ```
-* [n8n Abuse Triage by Kybernic](https://github.com/YOUR-USERNAME/n8n-abuse-triage)
+* [n8n Abuse Triage by Kybernic](https://github.com/Kybernic/n8n-abuse-triage)
   * n8n workflow that labels abuse reports with an LLM and decides enforcement in deterministic code (strike ladders, appeal holds, human review, audit log), with a labelled evaluation suite
 ```
 
@@ -83,4 +77,4 @@ The site sits behind a browser check, so submit by hand.
 **Description:** An LLM labels each report against an explicit policy. Code then checks that the model's evidence actually appears in the content and runs a second review on borderline cases. Penalties come from strike ladders, warn-before-suspend and appeal holds; suspensions and bans always need a human. Every decision is logged with a statement of reasons. It ships with 61 labelled test decisions and a scorecard, and runs in shadow mode by default. MIT licensed.
 
 **Category:** Moderation / Review workflow
-**Link:** https://github.com/YOUR-USERNAME/n8n-abuse-triage
+**Link:** https://github.com/Kybernic/n8n-abuse-triage
